@@ -150,9 +150,9 @@ WHERE r.registration_date < ALL (
     FROM readers r2
     JOIN reader_categories rc
         ON rc.id_category = r2.category_id
-    WHERE rc.category_name = 'Студенты'
+    WHERE rc.category_name = 'Студент'
 );
-
+--переделать
 SELECT
     title,
     page_count
@@ -196,10 +196,9 @@ SELECT
 FROM loans;
 
 SELECT
-    title,
-    CAST(publication_year AS VARCHAR)
+    title || ' ' || CAST(publication_year AS VARCHAR) || ' года'
 FROM editions;
-
+--
 SELECT
     title,
     publication_year::VARCHAR
@@ -210,7 +209,7 @@ SELECT
     last_name,
     COALESCE(category_id::VARCHAR, 'Не указана')
 FROM readers;
-
+--вспомнить nullif
 SELECT
     id_loan,
     id_reader,
@@ -218,7 +217,7 @@ SELECT
     actual_return_date,
     NULLIF(actual_return_date, due_date)
 FROM loans;
-
+--Изучить greatest
 SELECT
     id_loan,
     id_reader,
@@ -318,7 +317,7 @@ SELECT
             THEN 'Библиотека открыта'
         ELSE 'Библиотека закрыта'
     END AS library_status;
-
+--
 SELECT
     l.id_loan,
     r.first_name,
@@ -389,3 +388,4 @@ JOIN readers r
     ON r.category_id = rc.id_category
 GROUP BY rc.id_category, rc.category_name
 HAVING COUNT(r.id_reader) > 2;
+--Добавить stuff
