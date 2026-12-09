@@ -154,13 +154,15 @@ WHERE r.registration_date < ALL (
 );
 --переделать
 SELECT
-    title,
-    page_count
-FROM editions
-WHERE page_count > ANY (
-    SELECT page_count
-    FROM editions
-    WHERE id_publisher = 1
+    r.id_reader,
+    r.first_name,
+    r.last_name
+FROM readers r
+WHERE r.id_reader = ANY (
+    SELECT l.id_reader
+    FROM loans l
+    WHERE l.actual_return_date IS NULL
+      AND l.due_date < CURRENT_DATE
 );
 
 SELECT
@@ -200,8 +202,7 @@ SELECT
 FROM editions;
 --
 SELECT
-    title,
-    publication_year::VARCHAR
+    title || ' ' || publication_year::VARCHAR || ' года'
 FROM editions;
 
 SELECT
@@ -216,7 +217,9 @@ SELECT
     due_date,
     actual_return_date,
     NULLIF(actual_return_date, due_date)
-FROM loans;
+FROM loans
+WHERE actual_return_date IS NOT NULL;
+
 --Изучить greatest
 SELECT
     id_loan,
@@ -226,7 +229,11 @@ SELECT
     GREATEST(
         due_date,
         COALESCE(actual_return_date, CURRENT_DATE)
-    )
+    ) AS effective_date,
+    GREATEST(
+        due_date,
+        COALESCE(actual_return_date, CURRENT_DATE)
+    ) - due_date AS days_difference
 FROM loans;
 
 SELECT
@@ -388,4 +395,3 @@ JOIN readers r
     ON r.category_id = rc.id_category
 GROUP BY rc.id_category, rc.category_name
 HAVING COUNT(r.id_reader) > 2;
---Добавить stuff
