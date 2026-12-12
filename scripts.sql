@@ -222,19 +222,15 @@ WHERE actual_return_date IS NOT NULL;
 
 --Изучить greatest
 SELECT
-    id_loan,
-    id_reader,
-    due_date,
-    actual_return_date,
+    l.id_loan,
+    l.id_reader,
+    l.due_date,
+    l.actual_return_date,
     GREATEST(
-        due_date,
-        COALESCE(actual_return_date, CURRENT_DATE)
-    ) AS effective_date,
-    GREATEST(
-        due_date,
-        COALESCE(actual_return_date, CURRENT_DATE)
-    ) - due_date AS days_difference
-FROM loans;
+        COALESCE(l.actual_return_date, CURRENT_DATE) - l.due_date,
+        0
+    ) AS overdue_days
+FROM loans l;
 
 SELECT
     id_loan,
