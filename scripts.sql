@@ -344,6 +344,18 @@ FROM loans l
 JOIN readers r ON r.id_reader = l.id_reader;
 
 SELECT
+    l.id_loan,
+    r.first_name,
+    r.last_name,
+    l.loan_date,
+    l.due_date,
+    LOCALTIMESTAMP AS current_datetime,
+    LOCALTIMESTAMP - l.loan_date AS loan_duration
+FROM loans l
+JOIN readers r ON r.id_reader = l.id_reader
+WHERE l.actual_return_date IS NULL;
+
+SELECT
     first_name,
     last_name,
     birth_date,
